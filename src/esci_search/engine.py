@@ -4,6 +4,7 @@ import json
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 import faiss
 import numpy as np
@@ -24,7 +25,7 @@ class EngineConfig(BaseModel):
     """serving.yaml inside an artifact directory."""
 
     model_config = ConfigDict(extra="forbid")
-    system: str  # bm25 | dense | bm25_ce | fused | fused_ce | gated
+    system: Literal["bm25", "dense", "bm25_ce", "fused", "fused_ce", "gated"]
     bm25_depth: int = 1000
     dense_depth: int = 200
     ef_search: int = 800

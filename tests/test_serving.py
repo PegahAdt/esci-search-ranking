@@ -115,3 +115,17 @@ def test_serving_and_offline_reranking_agree_exactly(artifact, weight):
         scored = frame(pool, engine.rerank_scores(query, pool))
         offline = rerank(start, scored, position, None, None, weight, 20)
         assert order(offline) == order(frame(pool, engine.rank_pool(query, pool)))
+
+
+def test_a_misspelled_system_stops_the_server(artifact, monkeypatch):
+    monkeypatch.setenv("ESCI_ARTIFACT", str(artifact))
+    monkeypatch.setenv("ESCI_SYSTEM", "fused-ce")
+    with pytest.raises(ValueError, match="fused_ce"), TestClient(app):
+        pass
+
+
+def test_the_artifact_sets_the_threads_unless_overridden(artifact, monkeypatch):
+    monkeypatch.setenv("ESCI_ARTIFACT", str(artifact))
+    monkeypatch.delenv("ESCI_THREADS", raising=False)
+    with TestClient(app) as c:
+        assert c.app.state.engine.config.threads == 1

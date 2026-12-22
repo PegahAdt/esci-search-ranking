@@ -46,7 +46,7 @@ def facts_of(data: dict, price: dict) -> dict[str, tuple[float, str]]:
         if mode.startswith("open"):
             passed.append((rows[0]["RATE"], p95 <= BUDGET_MS and lost == 0))
         elif mode == "closed 5":
-            out["meets_budget"] = float(p95 <= BUDGET_MS), "bool"
+            out["meets_budget"] = float(p95 <= BUDGET_MS and lost == 0), "bool"
     sustainable = max((rate for rate, ok in passed if ok), default=0.0)
     out["sustainable_qps"] = sustainable, "1/s"
     out["sustainable_is_lower_bound"] = float(bool(passed) and passed[-1][1]), "bool"

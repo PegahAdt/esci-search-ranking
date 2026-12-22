@@ -1,6 +1,6 @@
 """HTTP API: /search, /healthz, /metrics.
 
-Environment: ESCI_ARTIFACT (directory), ESCI_SYSTEM (optional override), ESCI_THREADS,
+Environment: ESCI_ARTIFACT (directory), ESCI_SYSTEM and ESCI_THREADS (optional overrides),
 ESCI_RATE_PER_MINUTE (per client address, 0 turns it off), ESCI_MAX_CONCURRENT.
 """
 
@@ -61,7 +61,9 @@ class Titles:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     path = Path(os.environ["ESCI_ARTIFACT"])
-    overrides = {"threads": int(os.environ.get("ESCI_THREADS", "4"))}
+    overrides: dict[str, str | int] = {}
+    if os.environ.get("ESCI_THREADS"):
+        overrides["threads"] = int(os.environ["ESCI_THREADS"])
     if os.environ.get("ESCI_SYSTEM"):
         overrides["system"] = os.environ["ESCI_SYSTEM"]
     app.state.engine = Engine(path, **overrides)

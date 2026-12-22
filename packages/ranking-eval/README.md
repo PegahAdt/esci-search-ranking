@@ -6,7 +6,7 @@ What it refuses to do:
 
 - store a metric without a confidence interval;
 - read the test split without `--final` and a written reason, and every such access is logged;
-- compare systems on different queries, or keep a comparison after one of its runs was replaced;
+- compare systems on different queries or different labels (runs stored before labels were hashed give a warning), or keep a comparison after one of its runs was replaced;
 - rank a judged pool with products missing or added.
 
 ## Install
@@ -61,7 +61,7 @@ Use `--seed` for each training seed of the same system. Comparisons average the 
 ## The two protocols
 
 - **A, judged pool.** The system orders exactly the products that were labelled for a query. Even a random order scores high, so always show a random baseline beside it.
-- **B, full corpus.** The system searches everything, and the first 200 products count. Unlabelled products have gain 0, so `ndcg@10` is a lower bound. Read it with `unjudged@10` (how much was unlabelled) and `ndcg@10_condensed` (unlabelled products removed).
+- **B, full corpus.** The system searches everything, and the first 200 products count. Unlabelled products have gain 0. Labelling more of them could move `ndcg@10` up or down, because the ideal ranking changes too. Read it with `unjudged@10` (how much was unlabelled) and `ndcg@10_condensed` (unlabelled products removed).
 
 Never put numbers from A and B in one ranking of systems.
 

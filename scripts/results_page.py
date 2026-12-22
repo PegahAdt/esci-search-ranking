@@ -65,8 +65,8 @@ def main() -> None:
         f"<p class=muted>Every number is read from the results store at commit {git_commit()[:10]}. "
         f"Split: {split}. Intervals are 95% bootstrap intervals over queries.</p>",
         "<h2>Full corpus (Protocol B)</h2>",
-        "<p>Search over the whole US catalogue. Products without a label count as 0, so these values "
-        "are lower bounds. The condensed value leaves unlabelled products out.</p>",
+        "<p>Search over the whole US catalogue. Products without a label count as 0, so labelling "
+        "more products could move these values up or down. The condensed value leaves unlabelled products out.</p>",
         as_html(show.table(split, "B", "ndcg@10,ndcg@10_condensed,recall@100,irrelevant@5,unjudged@10", SYSTEMS_B)),
         "<h2>Judged pool (Protocol A)</h2>",
         "<p>Ranking only the products that were labelled for each query. Random order already scores "

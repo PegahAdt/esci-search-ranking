@@ -18,7 +18,7 @@ Local repo with one branch per phase, merged with `--no-ff` after the local gate
 ## D04. Which protocol carries the primary comparisons
 - **Options:** Protocol A, Protocol B, or both.
 - **Choice:** **Protocol B nDCG@10** is primary for 7 vs 3, 6 vs 5, 7 vs 6 and 4 vs 2. Protocol A is reported for each as secondary.
-- **Reason:** B is the system a user would meet. A cannot show a retrieval gain at all. The price is that B's absolute values are lower bounds, because unjudged items score 0.
+- **Reason:** B is the system a user would meet. A cannot show a retrieval gain at all. The price is that unjudged items score 0, so B's absolute values depend on which products were labelled.
 - **Would change our mind:** nothing now. It is fixed before any model is evaluated.
 
 ## D05. Where files live

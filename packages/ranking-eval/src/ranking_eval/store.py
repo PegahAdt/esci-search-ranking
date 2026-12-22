@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import sqlite3
 import uuid
+import warnings
 import zlib
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -40,6 +41,11 @@ CREATE TABLE IF NOT EXISTS facts (
   context TEXT NOT NULL, git_commit TEXT NOT NULL, created TEXT NOT NULL,
   PRIMARY KEY (topic, name));
 """
+# Created with the first run that has a hash, so that reading an older store does not change it.
+JUDGMENTS = """
+CREATE TABLE IF NOT EXISTS run_judgments (
+  run_id TEXT PRIMARY KEY REFERENCES runs, qrels_hash TEXT NOT NULL)
+"""
 
 
 def now() -> str:
@@ -58,13 +64,21 @@ class Store:
     def set_queries(
         self, split: str, query_ids: Sequence[str], slices: Mapping[str, Sequence[str]]
     ) -> None:
-        ids, packed = (
-            json.dumps(list(query_ids)),
-            json.dumps({k: list(v) for k, v in slices.items()}),
-        )
-        old = self.db.execute("SELECT query_ids FROM query_sets WHERE split=?", (split,)).fetchone()
+        if len(set(query_ids)) != len(query_ids):
+            raise ValueError("a query id appears twice")
+        for name, groups in slices.items():
+            if len(groups) != len(query_ids):
+                raise ValueError(f"slice {name} needs one group per query")
+        ids, groups_of = json.dumps(list(query_ids)), {k: list(v) for k, v in slices.items()}
+        packed = json.dumps(groups_of)
+        old = self.db.execute(
+            "SELECT query_ids, slices FROM query_sets WHERE split=?", (split,)
+        ).fetchone()
         if old and old[0] != ids:
             raise ValueError(f"query set for {split} differs from the one already stored")
+        scored = self.db.execute("SELECT 1 FROM runs WHERE split=? LIMIT 1", (split,)).fetchone()
+        if old and scored and json.loads(old[1]) != groups_of:
+            raise ValueError(f"slices of {split} cannot change after a run was scored with them")
         with self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO query_sets VALUES (?,?,?)", (split, ids, packed)
@@ -92,6 +106,7 @@ class Store:
         job: str,
         metrics: Mapping[tuple[str, str], Interval],
         per_query: Mapping[str, Floats],
+        qrels_hash: str | None = None,
     ) -> str:
         """Store a run. An earlier run with the same identity is kept but marked inactive."""
         if not metrics:
@@ -136,8 +151,29 @@ class Store:
                     for m, v in per_query.items()
                 ],
             )
+            if qrels_hash is not None:
+                self.db.execute(JUDGMENTS)
+                self.db.execute("INSERT INTO run_judgments VALUES (?,?)", (run_id, qrels_hash))
         self.adjust_slices(split)
         return run_id
+
+    def check_same_judgments(self, run_ids: Sequence[str]) -> None:
+        """Refuse runs scored on different labels. Runs stored before hashes existed only warn."""
+        exists = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='run_judgments'"
+        known: dict[str, str] = {}
+        if self.db.execute(exists).fetchone():
+            marks = ",".join("?" * len(run_ids))
+            known = dict(
+                self.db.execute(
+                    f"SELECT run_id, qrels_hash FROM run_judgments WHERE run_id IN ({marks})",
+                    list(run_ids),
+                ).fetchall()
+            )
+        if len(set(known.values())) > 1:
+            raise ValueError("these runs were scored on different judgments")
+        unknown = len(set(run_ids) - set(known))
+        if unknown:
+            warnings.warn(f"{unknown} runs have no record of their judgments", stacklevel=3)
 
     def run_ids(self, system: str, variant: str, split: str, protocol: str) -> list[str]:
         """Active runs of one system, one per seed."""

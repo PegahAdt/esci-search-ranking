@@ -1,5 +1,7 @@
 """Turn a ranking file into per-query metrics, intervals and paired comparisons."""
 
+import hashlib
+import json
 from collections.abc import Mapping
 from typing import Any
 
@@ -11,6 +13,14 @@ from .stats import Comparison, Floats, Interval, bootstrap, compare
 from .store import Store
 
 RUN_COLUMNS = ["query_id", "product_id", "score"]
+
+
+def qrels_fingerprint(qrels: pd.DataFrame, query_ids: list[str]) -> str:
+    """Hash of the judgments of these queries. The order of the rows does not matter."""
+    known = set(query_ids)
+    columns = (qrels[c] for c in ("query_id", "product_id", "label"))
+    rows = sorted((str(q), str(p), str(e)) for q, p, e in zip(*columns, strict=True) if q in known)
+    return hashlib.sha256(json.dumps(rows).encode()).hexdigest()
 
 
 def per_query_metrics(
@@ -29,6 +39,9 @@ def per_query_metrics(
     for q, p, label in zip(qrels["query_id"], qrels["product_id"], qrels["label"], strict=True):
         if q in labels:
             labels[q][p] = label
+    unjudged = [q for q in query_ids if not labels[q]]
+    if unjudged:
+        raise ValueError(f"{len(unjudged)} queries have no judgments, such as {unjudged[0]!r}")
     ranked: dict[str, list[tuple[str, float]]] = {q: [] for q in query_ids}
     for q, p, score in zip(run["query_id"], run["product_id"], run["score"], strict=True):
         ranked[q].append((p, score))
@@ -68,6 +81,7 @@ def evaluate_run(
         protocol=protocol,
         metrics=intervals(scores, slices),
         per_query=scores,
+        qrels_hash=qrels_fingerprint(qrels, query_ids),
         **identity,
     )
 
@@ -86,6 +100,8 @@ def compare_systems(
     with_slices: bool = False,
 ) -> Comparison:
     """Compare seed-averaged per-query scores of a and b. All slice tests of a split form one BH family."""
+    runs = store.run_ids(*a, split, protocol) + store.run_ids(*b, split, protocol)
+    store.check_same_judgments(runs)
     seeds_a = store.seed_matrix(*a, split, protocol, metric)
     seeds_b = store.seed_matrix(*b, split, protocol, metric)
     mean_a, mean_b = seeds_a.mean(axis=0), seeds_b.mean(axis=0)
@@ -99,7 +115,7 @@ def compare_systems(
         return max(ranges) if ranges else None
 
     shared: dict[str, Any] = dict(
-        run_ids=store.run_ids(*a, split, protocol) + store.run_ids(*b, split, protocol),
+        run_ids=runs,
         git_commit=git_commit,
         name=name,
         split=split,

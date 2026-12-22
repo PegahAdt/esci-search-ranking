@@ -21,7 +21,7 @@ The measurement is the main deliverable. A negative result, measured properly, c
 **Two protocols, never mixed.**
 
 - **Protocol A** ranks only the products labelled for a query, a median of 16 per dev query. Even a random order scores 0.5777 [0.5740, 0.5814] on test, so it measures ordering among plausible products, not search.
-- **Protocol B** searches the whole catalogue and scores the top 200. Products nobody labelled count as 0. So nDCG@10 is a lower bound, and it rewards systems that return the products Amazon's search returned when the labels were made. Each Protocol B number therefore has two companions: the unlabelled share of the top 10, and nDCG@10 computed on labelled products only ("condensed").
+- **Protocol B** searches the whole catalogue and scores the top 200. Products nobody labelled count as 0. Labelling more of them could move nDCG@10 up or down, because the ideal ranking changes too. The metric rewards systems that return the products Amazon's search returned when the labels were made. Each Protocol B number therefore has two companions: the unlabelled share of the top 10, and nDCG@10 computed on labelled products only ("condensed").
 
 The primary comparisons use Protocol B, because search is what is served (D04).
 
@@ -128,14 +128,14 @@ These come from the ablations in `docs/ABLATIONS.md`. Arms were compared and cho
 
 **Did the teacher help?** Three contrasts, all for 6-layer students:
 
-- **Whole recipe vs labels only:** +0.0067 [+0.0053, +0.0082], p = 0.0001 on test, Protocol B. This compares the full distillation recipe with a student trained on labels alone, and it changes more than one thing: the distilled student also starts from the teacher's layers and trains for more steps.
+- **Whole recipe vs labels only:** +0.0067 [+0.0053, +0.0082], p = 0.0001 on test, Protocol B. This compares the full distillation recipe with a student trained on labels alone, and it changes more than one thing: the distilled student also starts from the teacher's layers, trains for more steps and sees unlabelled first-stage candidates scored by the teacher.
 - **Teacher's scores alone:** +0.0033 [+0.0024, +0.0042], p = 0.0001 on test. Both students start from the teacher's layers and train for the same steps on the same data, so only the scores differ.
 - **Starting point alone:** +0.0069 [+0.0037, +0.0100], p = 0.0001 on dev, Protocol A.
 
 On test, both distillation contrasts are positive, and their intervals exclude 0.
 
 - **The teacher's scores alone help, by a small amount.** On dev, the judged-pool version of the same-start contrast could not be told apart from 0. On test it is +0.0044 [+0.0034, +0.0054].
-- **The rest of the recipe's gain** comes from starting at the teacher's layers and training for longer.
+- **The rest of the recipe's gain is not separated.** The starting layers, the longer training and the unlabelled candidates all changed together.
 - **The student still trails the teacher,** by more than the margin (section 4).
 
 **Student size.** Three layers lost clearly against six (+0.0230 [+0.0173, +0.0289], p = 0.0001, dev, Protocol B), so size was not traded for speed.

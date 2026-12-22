@@ -13,7 +13,7 @@ The test split was evaluated once, after the plan was fixed in [`docs/PREREGISTR
 
 ## Results on the test split
 
-Search over the whole catalogue (Protocol B). Products nobody labelled count as 0, so `ndcg@10` is a lower bound, and `unjudged@10` shows how much of the top 10 had no label. The condensed value leaves unlabelled products out.
+Search over the whole catalogue (Protocol B). Products nobody labelled count as 0, so labelling more of them could move `ndcg@10` up or down. `unjudged@10` shows how much of the top 10 had no label. The condensed value leaves unlabelled products out.
 
 | System | Seeds | ndcg@10 | ndcg@10_condensed | irrelevant@5 | unjudged@10 |
 | --- | --- | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Values are means over queries, averaged over seeds where there are several, with
 - 3: BM25 with an off-the-shelf MiniLM reranker, depth 50.
 - 4: BM25 fused with our fine-tuned bi-encoder.
 - 5: 4 reranked by the teacher, which runs offline only.
-- 6: 4 reranked by the distilled student, depth 25. **This is the deployed system**: the one built into the served container image. It has no public URL (D02).
+- 6: 4 reranked by the distilled student, depth 25. **This is the deployed system**: the one the serving container was load-tested with. It has no public URL (D02).
 - 7: 6 with a gate that skips reranking for some queries.
 
 | Pre-registered comparison | a − b [95% CI], p |
