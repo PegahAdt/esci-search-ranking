@@ -55,11 +55,17 @@ The figure plots the run before the freeze. The cheap baseline with a reranker (
 
 ## Try it
 
-You need Docker, [uv](https://docs.astral.sh/uv/), about 8 GB of RAM and 3.1 GB for the [models and indices](https://huggingface.co/PegahAryadoost/esci-search-ranking).
+On Linux, macOS or WSL, you need [uv](https://docs.astral.sh/uv/), about 8 GB of RAM and 3.1 GB of disk for the [models and indices](https://huggingface.co/PegahAryadoost/esci-search-ranking).
 
 ```bash
 git clone https://github.com/PegahAdt/esci-search-ranking && cd esci-search-ranking
 uvx hf download PegahAryadoost/esci-search-ranking --local-dir artifact
+ESCI_ARTIFACT=artifact ESCI_THREADS=1 uv run --locked --no-dev uvicorn esci_search.serving.app:app --port 8000
+```
+
+Or run it in Docker instead of the last line:
+
+```bash
 docker build -t esci-search -f deploy/Dockerfile .
 docker run --rm -p 8000:8000 -e ESCI_THREADS=1 -v "$PWD/artifact:/artifact:ro" esci-search
 ```
