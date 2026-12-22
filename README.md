@@ -65,9 +65,18 @@ The figure plots the run before the freeze. The cheap baseline with a reranker (
 
 ## Try it
 
+You need Docker, [uv](https://docs.astral.sh/uv/), about 8 GB of RAM and 3.1 GB for the [models and indices](https://huggingface.co/PegahAryadoost/esci-search-ranking).
+
 ```bash
-scripts/build_image.sh                     # Podman image from a clean commit
-podman run --rm -p 8000:8000 -v /path/to/serving/v2_s0:/artifact:ro localhost/esci-search:dev
+git clone https://github.com/PegahAdt/esci-search-ranking && cd esci-search-ranking
+uvx hf download PegahAryadoost/esci-search-ranking --local-dir artifact
+docker build -t esci-search -f deploy/Dockerfile .
+docker run --rm -p 8000:8000 -e ESCI_THREADS=1 -v "$PWD/artifact:/artifact:ro" esci-search
+```
+
+When the server says it is running, search from another terminal:
+
+```bash
 curl -s "http://127.0.0.1:8000/search?q=wireless+earbuds+for+running&k=3"
 ```
 
