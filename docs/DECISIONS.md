@@ -27,9 +27,6 @@ Code and results are in the repo on /project. The venv, data, models, indices an
 ## D06. uv-managed Python instead of cluster modules
 The lockfile then describes the real environment and works outside this cluster. Only PostgreSQL and Podman come from modules.
 
-## D07. Commit identity
-Commits use a neutral local identity. No personal email address is written into history. The owner sets their own before pushing.
-
 ## D08. Density slice is not terciles
 - **Finding:** 72.5% of train queries have exactly 16 judgments and 11.5% have exactly 40, so equal thirds do not exist.
 - **Choice:** groups `<=16`, `17-39`, `40+`.
@@ -124,7 +121,7 @@ Half of the teacher's layers, both distillation losses, plus unlabelled first-st
 - **Why it matters:** a fixed depth is simpler than a gate and was at least as good here.
 - **Boosting** did not predict the benefit better than logistic regression, and the AUC of both is about 0.6.
 - **The oracle curve** is much higher, but it picks the better ranking in hindsight, including differences that are only label noise. It does not show how much a real router could gain.
-- **Choice:** system 6 is deployed, as the brief says for this outcome. System 7 is still run on test, because its comparisons were fixed in advance.
+- **Choice:** system 6 is deployed, as planned for this outcome. System 7 is still run on test, because its comparisons were fixed in advance.
 - All values are in `results/gate_tradeoff_dev.csv`.
 
 ## D29: What the pre-freeze review changed
@@ -147,4 +144,3 @@ After the single run had been recorded, `near_duplicates --final` read the test 
 - The handoff note said our systems leave no more of the top 10 unlabelled than the baselines. The numbers beside it are placeholders, but the comparison itself is typed. It holds on dev and test for systems 4, 6 and 7 against 1, 2 and 3.
 - The post-freeze load tests ran at commits after `freeze` (the gated one at 576485d). Only documents, reproduction and example scripts, a git-less guard in the harness and the near-duplicate script changed after `freeze`, and every served file matches `configs/frozen.json`.
 
-## Ideas not pursued

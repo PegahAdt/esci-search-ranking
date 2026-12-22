@@ -147,7 +147,7 @@ On dev we compared the gate with four alternatives at equal rerank rate or equal
 - **Against a shallower depth at the same CPU cost:** the gate scored lower at every rate, mostly within the interval.
 - **Under load:** at 10 requests per second, p95 is {{fact load/sweep.gated.t1.r0|open 10.0 latency p95|.0f}} ms when nothing is reranked and {{fact load/sweep.gated.t1.r1|open 10.0 latency p95|.0f}} ms when everything is (`docs/figures/gate_sweep.svg`). Reranking a quarter of the queries already brings it to {{fact load/sweep.gated.t1.r0.25|open 10.0 latency p95|.0f}} ms, because the slowest requests are reranked ones. Reranking 5 products for every query costs about as much CPU ({{fact load/sweep.fused_ce.t1.d5|open 10.0 cpu_s_per_query|.3f}} s per query, against {{fact load/sweep.gated.t1.r0.25|open 10.0 cpu_s_per_query|.3f}} s), and has a p95 of {{fact load/sweep.fused_ce.t1.d5|open 10.0 latency p95|.0f}} ms.
 
-The brief's rule for this outcome was to ship system 6, and we did (D28). On test, system 7 is still compared, because those comparisons were planned in advance.
+The planned rule for this outcome was to ship system 6, and we did (D28). On test, system 7 is still compared, because those comparisons were planned in advance.
 
 On test, the gate cost {{cmpshort 7 vs 6|test|B|ndcg@10}} against always reranking. That is within the margin. In the load test it used {{fact load/deployed.gated.t1|closed 5 cpu_s_per_query|.3f}} s of CPU per query against {{fact load/deployed.fused_ce.t1|closed 5 cpu_s_per_query|.3f}} s (both measured on the frozen artifact), so it meets the pre-registered criterion.
 
@@ -188,7 +188,7 @@ The causes were assigned by Claude from product titles, not by a person.
 - **Scope.** US English only, one catalogue snapshot, one CPU type, three seeds per trained system.
 - **Choices made on dev.** Many settings and arms were compared on dev. Two design changes came after seeing dev results.
 - **Near-repeated queries.** {{fact data/near_duplicates|train-test, punctuation and case ignored|.0f}} test queries repeat a train query once punctuation and case are ignored, and {{fact data/near_duplicates|train-test, word order ignored|.0f}} do once word order is ignored.
-- **Not run.** No public deployment and no hosted CI, for lack of AWS and GitHub access from this machine. Both are written, and both are marked not verified.
+- **Not run.** No public deployment, and the pull-request regression gate has not run on GitHub. Both are written, and both are marked not verified.
 
 ## 11. Related work
 

@@ -101,7 +101,7 @@ The last run reproduced {{fact repro|reproduced|.4f}} (committed {{fact repro|co
 - **Incomplete labels.** Only products that Amazon's search showed were labelled, so full-corpus metrics favour systems that stay close to it (D22).
 - **One language, one machine type.** US English only. Latency was measured on one kind of CPU node, not on the cloud instance whose price is used for cost.
 - **Three seeds** per trained system.
-- **Not run for real.** The CI gate and the public deployment were written but could not run on GitHub or AWS from this machine.
+- **Not run for real.** The pull-request regression gate and the public deployment are written, but have not been run on GitHub or AWS.
 
 ## Licence
 

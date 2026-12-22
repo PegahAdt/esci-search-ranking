@@ -166,7 +166,7 @@ On dev we compared the gate with four alternatives at equal rerank rate or equal
 - **Against a shallower depth at the same CPU cost:** the gate scored lower at every rate, mostly within the interval.
 - **Under load:** at 10 requests per second, p95 is 43 ms when nothing is reranked and 325 ms when everything is (`docs/figures/gate_sweep.svg`). Reranking a quarter of the queries already brings it to 269 ms, because the slowest requests are reranked ones. Reranking 5 products for every query costs about as much CPU (0.085 s per query, against 0.092 s), and has a p95 of 113 ms.
 
-The brief's rule for this outcome was to ship system 6, and we did (D28). On test, system 7 is still compared, because those comparisons were planned in advance.
+The planned rule for this outcome was to ship system 6, and we did (D28). On test, system 7 is still compared, because those comparisons were planned in advance.
 
 On test, the gate cost -0.0021 [-0.0029, -0.0014] against always reranking. That is within the margin. In the load test it used 0.203 s of CPU per query against 0.234 s (both measured on the frozen artifact), so it meets the pre-registered criterion.
 
@@ -253,7 +253,7 @@ The causes were assigned by Claude from product titles, not by a person.
 - **Scope.** US English only, one catalogue snapshot, one CPU type, three seeds per trained system.
 - **Choices made on dev.** Many settings and arms were compared on dev. Two design changes came after seeing dev results.
 - **Near-repeated queries.** 5 test queries repeat a train query once punctuation and case are ignored, and 15 do once word order is ignored.
-- **Not run.** No public deployment and no hosted CI, for lack of AWS and GitHub access from this machine. Both are written, and both are marked not verified.
+- **Not run.** No public deployment, and the pull-request regression gate has not run on GitHub. Both are written, and both are marked not verified.
 
 ## 11. Related work
 
