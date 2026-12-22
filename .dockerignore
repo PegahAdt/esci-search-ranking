@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!src
+!packages
+**/__pycache__
+**/tests

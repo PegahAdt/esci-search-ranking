@@ -1,0 +1,3 @@
+name: teacher
+base: ms-marco-electra-base
+losses: [labels]

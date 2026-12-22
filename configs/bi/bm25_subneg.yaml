@@ -1,0 +1,3 @@
+name: bi_bm25_subneg
+negatives: bm25
+substitute: negative

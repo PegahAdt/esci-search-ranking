@@ -1,0 +1,4 @@
+# The teacher used for distillation and for system 5: best of the three text variants on dev.
+name: teacher_bullets
+fields: title_brand_bullets
+max_length: 256

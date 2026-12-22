@@ -1,0 +1,4 @@
+instance: c7i.2xlarge
+region: ca-central-1
+usd_per_hour: 0.3906
+source: AWS public price list, AmazonEC2 ca-central-1, on-demand Linux, read 2026-12-20

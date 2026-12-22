@@ -1,0 +1,1 @@
+{"system": "bm25_ce", "threads": 1, "rrf_k": 20, "dense_weight": 2, "rerank_depth": 50, "first_weight": 0.25, "ef_search": 1600, "encoder_precision": "fp32"}

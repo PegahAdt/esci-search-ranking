@@ -1,0 +1,8 @@
+{$SITE} {
+	request_body {
+		max_size 1KB
+	}
+	# Metrics stay private to the instance.
+	respond /metrics 404
+	reverse_proxy api:8000
+}

@@ -1,0 +1,5 @@
+# Starts from the teacher's layers but never sees its scores. Separates start from loss.
+name: st6_labels_tinit
+base: teacher_bullets_seed
+layers: [1, 3, 5, 7, 9, 11]
+losses: [labels]

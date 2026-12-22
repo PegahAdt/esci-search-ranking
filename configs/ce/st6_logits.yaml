@@ -1,0 +1,5 @@
+name: st6_logits
+base: teacher_bullets_seed
+teacher: teacher_bullets
+layers: [1, 3, 5, 7, 9, 11]
+losses: [labels, logits]

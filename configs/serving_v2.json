@@ -1,0 +1,1 @@
+{"system": "fused_ce", "threads": 1, "rrf_k": 20, "dense_weight": 2, "rerank_depth": 25, "first_weight": 1.0, "ef_search": 1600, "encoder_precision": "fp32"}

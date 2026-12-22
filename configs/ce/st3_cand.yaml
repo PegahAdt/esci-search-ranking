@@ -1,0 +1,6 @@
+name: st3_cand
+base: teacher_bullets_seed
+teacher: teacher_bullets
+layers: [3, 7, 11]
+losses: [labels, logits, ranking]
+candidates: first_self_s0

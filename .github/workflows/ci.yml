@@ -1,0 +1,66 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true }
+      - run: uv sync --locked --all-groups
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy packages/ranking-eval/src --config-file packages/ranking-eval/pyproject.toml
+      - run: uv run --no-sync pytest
+
+  gate:
+    if: github.event_name == 'pull_request'
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: head, fetch-depth: 0, persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { path: base, ref: "${{ github.event.pull_request.base.sha }}", persist-credentials: false }
+      - name: Gate files change alone
+        run: git -C head diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" | bash base/scripts/gate_files_check.sh
+      - uses: astral-sh/setup-uv@v6
+        with: { enable-cache: true, cache-dependency-glob: head/uv.lock }
+      - run: |
+          (cd base && uv sync --locked --no-dev)
+          (cd head && uv sync --locked --no-dev)
+      # Model, small indices and judged pools are release assets, not files in git.
+      - name: Download the assets of each side
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for side in base head; do
+            mkdir assets_$side
+            gh release download "$(cat $side/ci/assets_tag.txt)" --repo "$GITHUB_REPOSITORY" --pattern gate_assets.tar.gz --output $side.tar.gz
+            tar -xzf $side.tar.gz -C assets_$side
+            (cd assets_$side && sha256sum --check ../$side/ci/assets.sha256)
+          done
+      - name: Regression gate
+        run: |
+          source base/.venv/bin/activate
+          bash base/scripts/gate.sh "$PWD/base" "$PWD/head" "$PWD/assets_base" "$PWD/assets_head" "$PWD/out"
+      - name: Comment
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -f out/comment.md ] || exit 0
+          gh pr comment "${{ github.event.pull_request.number }}" --repo "$GITHUB_REPOSITORY" --body-file out/comment.md --edit-last --create-if-none

@@ -1,0 +1,7 @@
+# st6_both, plus unlabelled first-stage candidates of the train queries scored by the teacher.
+name: st6_cand
+base: teacher_bullets_seed
+teacher: teacher_bullets
+layers: [1, 3, 5, 7, 9, 11]
+losses: [labels, logits, ranking]
+candidates: first_self_s0

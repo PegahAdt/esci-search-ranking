@@ -1,0 +1,31 @@
+query_id,cause,stage,note
+101218,label gap: shown products look relevant but carry no label,"evaluation, not the system",teen girl pyjama sets shown
+11266,label gap: shown products look relevant but carry no label,"evaluation, not the system",ambiguous: books vs parts
+112947,label gap: shown products look relevant but carry no label,"evaluation, not the system","blouses shown; ""designer"" not honoured"
+1542,label gap: shown products look relevant but carry no label,"evaluation, not the system","negation ""without grommet"""
+22603,label gap: shown products look relevant but carry no label,"evaluation, not the system","typo, but capri leggings shown"
+27617,label gap: shown products look relevant but carry no label,"evaluation, not the system",warm sweatpants shown
+43561,label gap: shown products look relevant but carry no label,"evaluation, not the system",funny costumes shown
+46328,label gap: shown products look relevant but carry no label,"evaluation, not the system","AirPods shown, colour ignored"
+57648,label gap: shown products look relevant but carry no label,"evaluation, not the system",child carriers shown
+590,label gap: shown products look relevant but carry no label,"evaluation, not the system","typo, chairs without wheels shown"
+80360,label gap: shown products look relevant but carry no label,"evaluation, not the system",vague gift query
+91717,label gap: shown products look relevant but carry no label,"evaluation, not the system",other Sennheiser headphones shown
+92525,label gap: shown products look relevant but carry no label,"evaluation, not the system",sherpa plaid pullovers shown
+94907,label gap: shown products look relevant but carry no label,"evaluation, not the system",small glass jars shown
+37983,misspelling changes the meaning,retrieval (spelling correction is out of scope),books on eros shown
+47338,misspelling changes the meaning,retrieval (spelling correction is out of scope),"""nithtlight"": green flashlights shown"
+47930,misspelling changes the meaning,retrieval (spelling correction is out of scope),"""guilt"" for quilt: books shown"
+67231,misspelling changes the meaning,retrieval (spelling correction is out of scope),"""ace"" for AXE"
+31148,"identifier or name (model number, title, author, song) not found",retrieval,modem model number
+36677,"identifier or name (model number, title, author, song) not found",retrieval,book title
+37892,"identifier or name (model number, title, author, song) not found",retrieval,printer model
+488,"identifier or name (model number, title, author, song) not found",retrieval,song title
+71924,"identifier or name (model number, title, author, song) not found",retrieval,product line name
+77877,"identifier or name (model number, title, author, song) not found",retrieval,author name
+16958,fusion buries a product BM25 ranked high,fusion,"ASIN in query: BM25 rank 1, final 15"
+20677,fusion buries a product BM25 ranked high,fusion,"BM25 rank 8, dense 141"
+39460,fusion buries a product BM25 ranked high,fusion,"colour name ""fall oak"": BM25 11, fused 30"
+5126,reranker moves the Exact product out of the top 10,reranker,"fused 9, final 19"
+81565,reranker moves the Exact product out of the top 10,reranker,"fused 6, final 12; jeans placed above slacks"
+96770,size or age attribute ignored,retrieval and reranker,"toddler costumes for ""boys 8-10"""

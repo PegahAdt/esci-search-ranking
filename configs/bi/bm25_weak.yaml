@@ -1,0 +1,3 @@
+name: bi_bm25_weak
+negatives: bm25
+substitute: weak_positive

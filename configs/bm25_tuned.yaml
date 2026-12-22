@@ -1,0 +1,4 @@
+# Best Protocol B nDCG@10 on dev over 184 settings (results/bm25_tuning_*.csv).
+fields: title_brand
+k1: 0.3
+b: 1.0

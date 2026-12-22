@@ -1,0 +1,4 @@
+# Control with no teacher anywhere: the starting layers come from the public checkpoint.
+name: st6_labels_only
+layers: [1, 3, 5, 7, 9, 11]
+losses: [labels]

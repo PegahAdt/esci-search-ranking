@@ -1,0 +1,25 @@
+# On the instance: the API is reachable only through Caddy, which gets the HTTPS certificate.
+services:
+  api:
+    image: localhost/esci-search:dev
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 8g
+    cpus: ${API_CPUS:-7}
+    environment:
+      ESCI_THREADS: ${ESCI_THREADS:-1}
+      ESCI_RATE_PER_MINUTE: ${ESCI_RATE_PER_MINUTE:-60}
+      ESCI_MAX_CONCURRENT: 32
+      # Caddy is the only client that can reach this port, so its forwarded address is trusted.
+      FORWARDED_ALLOW_IPS: "*"
+    volumes: ["./artifact:/artifact:ro"]
+  caddy:
+    image: docker.io/library/caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { SITE: "${SITE}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { caddy: {} }

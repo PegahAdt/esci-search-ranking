@@ -1,0 +1,5 @@
+name: st3_both
+base: teacher_bullets_seed
+teacher: teacher_bullets
+layers: [3, 7, 11]
+losses: [labels, logits, ranking]
